@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>প্রাইভেট হিসাব</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --green: #15803d;
+      --amber: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+    .brand h1 { margin: 0; font-size: 19px; line-height: 1.2; }
+    .brand small { display: block; font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .lang-toggle {
+      display: flex;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: #fff; color: var(--primary); }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(203, 213, 225, 0.55);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
+    .stat-val.due { color: var(--red); }
+    .stat-val.paid { color: var(--green); }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    input, select, button {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      grid-column: span 2;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .backup-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .btn-backup { background: #334155; color: #fff; border: none; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-restore { background: #0369a1; color: #fff; border: none; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .btn-csv { background: var(--green); color: #fff; border: none; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .student {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      border-left: 4px solid var(--green);
+    }
+    .student.has-due { border-left-color: var(--red); }
+    .student-name { font-weight: 700; font-size: 15px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      margin-left: 6px;
+    }
+    .meta { font-size: 13px; color: var(--muted); margin-top: 5px; }
+    .submeta { font-size: 11px; color: #64748b; margin-top: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .btn-pay { background: var(--blue); color: #fff; border: none; cursor: pointer; font-size: 12px; font-weight: 700; padding: 8px 10px; }
+    .btn-edit { background: #f59e0b; color: #111827; border: none; cursor: pointer; font-size: 12px; font-weight: 700; padding: 8px 10px; }
+    .btn-del { background: var(--red); color: #fff; border: none; cursor: pointer; font-size: 12px; font-weight: 700; padding: 8px 10px; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 28px 14px;
+      font-size: 14px;
+    }
+    @media (max-width: 560px) {
+      form { grid-template-columns: 1fr; }
+      .btn-primary { grid-column: span 1; }
+      .student { flex-direction: column; align-items: flex-start; }
+      .actions { width: 100%; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="appTitle">প্রাইভেট হিসাব</h1>
+      <small id="appSub">অফলাইন ফি, জমা ও বকেয়া খাতা</small>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switcher">
+      <button type="button" id="btnBn" class="lang-btn active" onclick="setLang('bn')">বাংলা</button>
+      <button type="button" id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="card">
+        <div class="stat-label" id="lblTotalFee">মোট ফি</div>
+        <div class="stat-val" id="totalFee">৳0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="lblTotalPaid">মোট জমা</div>
+        <div class="stat-val paid" id="totalPaid">৳0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label" id="lblTotalDue">মোট বাকি</div>
+        <div class="stat-val due" id="totalDue">৳0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="addForm">
+        <input id="name" placeholder="ছাত্র/ছাত্রীর নাম" required />
+        <input id="batch" placeholder="ক্লাস / ব্যাচ" required />
+        <input id="fee" type="number" min="0" placeholder="মাসিক ফি (৳)" required />
+        <input id="paid" type="number" min="0" placeholder="প্রাথমিক জমা (৳)" value="0" />
+        <button class="btn-primary" id="btnAdd" type="submit">+ হিসাব যুক্ত করুন</button>
+      </form>
+    </div>
+
+    <div class="backup-bar">
+      <button type="button" class="btn-backup" id="btnBackup" onclick="backupJSON()">⬇ ব্যাকআপ (JSON)</button>
+      <button type="button" class="btn-restore" id="btnRestore" onclick="triggerRestore()">⬆ রিস্টোর (JSON)</button>
+      <button type="button" class="btn-csv" id="btnCsv" onclick="exportCSV()">📊 CSV এক্সপোর্ট</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" style="display:none;" onchange="restoreJSON(event)" />
+    </div>
+
+    <div class="toolbar">
+      <input id="search" placeholder="নাম বা ব্যাচ দিয়ে খুঁজুন..." style="flex:1;" />
+      <select id="filter">
+        <option value="all" id="optAll">সবাই</option>
+        <option value="due" id="optDue">বাকি আছে</option>
+        <option value="paid" id="optPaid">পরিশোধিত</option>
+      </select>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const DATA_KEY = 'private_hisab_v2';
+    const LANG_KEY = 'private_hisab_lang_v2';
+
+    const I18N = {
+      bn: {
+        htmlLang: 'bn',
+        title: 'প্রাইভেট হিসাব',
+        sub: 'অফলাইন ফি, জমা ও বকেয়া খাতা',
+        totalFee: 'মোট ফি',
+        totalPaid: 'মোট জমা',
+        totalDue: 'মোট বাকি',
+        namePh: 'ছাত্র/ছাত্রীর নাম',
+        batchPh: 'ক্লাস / ব্যাচ',
+        feePh: 'মাসিক ফি (৳)',
+        paidPh: 'প্রাথমিক জমা (৳)',
+        addBtn: '+ হিসাব যুক্ত করুন',
+        backupBtn: '⬇ ব্যাকআপ (JSON)',
+        restoreBtn: '⬆ রিস্টোর (JSON)',
+        csvBtn: '📊 CSV এক্সপোর্ট',
+        searchPh: 'নাম বা ব্যাচ দিয়ে খুঁজুন...',
+        all: 'সবাই',
+        due: 'বাকি আছে',
+        paid: 'পরিশোধিত',
+        dueBadge: 'বাকি',
+        paidBadge: 'পরিশোধিত',
+        empty: 'কোনো হিসাব পাওয়া যায়নি। উপরে ফর্ম থেকে নতুন হিসাব যোগ করুন।',
+        rowMeta: (fee, paid, due) => `ফি: ৳${fee} | জমা: ৳${paid} | বাকি: ৳${due}`,
+        updatedAt: (d) => `আপডেট: ${d}`,
+        payBtn: '+ টাকা',
+        editBtn: 'এডিট',
+        delBtn: 'মুছুন',
+        payPrompt: 'কত টাকা জমা হলো?',
+        editFeePrompt: 'নতুন মাসিক ফি (৳) লিখুন:',
+        editPaidPrompt: 'মোট জমা টাকা (৳) লিখুন:',
+        delConfirm: 'এই হিসাবটি মুছে ফেলবেন?',
+        noBackup: 'ব্যাকআপ নেওয়ার মতো কোনো হিসাব নেই।',
+        noCsv: 'এক্সপোর্ট করার মতো কোনো হিসাব নেই।',
+        restoreConfirm: (count) => `এই ফাইলে ${count} টি হিসাব আছে। বর্তমান হিসাব বদলে রিস্টোর করবেন?`,
+        restoreSuccess: 'হিসাব সফলভাবে রিস্টোর হয়েছে!',
+        restoreError: 'সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।',
+        csvHeaders: ['নাম', 'ক্লাস/ব্যাচ', 'মাসিক ফি', 'জমা', 'বাকি', 'আপডেট']
+      },
+      en: {
+        htmlLang: 'en',
+        title: 'Private Hisab',
+        sub: 'Offline fee, payment & due ledger',
+        totalFee: 'Total Fee',
+        totalPaid: 'Total Paid',
+        totalDue: 'Total Due',
+        namePh: 'Student name',
+        batchPh: 'Class / Batch',
+        feePh: 'Monthly fee (৳)',
+        paidPh: 'Initial paid (৳)',
+        addBtn: '+ Add Record',
+        backupBtn: '⬇ Backup (JSON)',
+        restoreBtn: '⬆ Restore (JSON)',
+        csvBtn: '📊 Export CSV',
+        searchPh: 'Search by name or batch...',
+        all: 'All',
+        due: 'Due',
+        paid: 'Paid',
+        dueBadge: 'Due',
+        paidBadge: 'Paid',
+        empty: 'No records found. Add a student above to get started.',
+        rowMeta: (fee, paid, due) => `Fee: ৳${fee} | Paid: ৳${paid} | Due: ৳${due}`,
+        updatedAt: (d) => `Updated: ${d}`,
+        payBtn: '+ Pay',
+        editBtn: 'Edit',
+        delBtn: 'Delete',
+        payPrompt: 'How much amount was paid?',
+        editFeePrompt: 'Enter updated monthly fee (৳):',
+        editPaidPrompt: 'Enter total paid amount (৳):',
+        delConfirm: 'Delete this record?',
+        noBackup: 'No records available to back up.',
+        noCsv: 'No records available to export.',
+        restoreConfirm: (count) => `This file contains ${count} records. Replace current data and restore?`,
+        restoreSuccess: 'Records restored successfully!',
+        restoreError: 'Please select a valid JSON backup file.',
+        csvHeaders: ['Name', 'Class/Batch', 'Monthly Fee', 'Paid', 'Due', 'Updated']
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'bn';
+    let students = JSON.parse(localStorage.getItem(DATA_KEY) || '[]');
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const save = () => localStorage.setItem(DATA_KEY, JSON.stringify(students));
+    const t = () => I18N[currentLang];
+
+    function applyLangUI() {
+      const tr = t();
+      document.documentElement.lang = tr.htmlLang;
+      document.title = tr.title;
+      document.getElementById('appTitle').textContent = tr.title;
+      document.getElementById('appSub').textContent = tr.sub;
+      document.getElementById('btnBn').classList.toggle('active', currentLang === 'bn');
+      document.getElementById('btnEn').classList.toggle('active', currentLang === 'en');
+
+      document.getElementById('lblTotalFee').textContent = tr.totalFee;
+      document.getElementById('lblTotalPaid').textContent = tr.totalPaid;
+      document.getElementById('lblTotalDue').textContent = tr.totalDue;
+
+      document.getElementById('name').placeholder = tr.namePh;
+      document.getElementById('batch').placeholder = tr.batchPh;
+      document.getElementById('fee').placeholder = tr.feePh;
+      document.getElementById('paid').placeholder = tr.paidPh;
+      document.getElementById('btnAdd').textContent = tr.addBtn;
+
+      document.getElementById('btnBackup').textContent = tr.backupBtn;
+      document.getElementById('btnRestore').textContent = tr.restoreBtn;
+      document.getElementById('btnCsv').textContent = tr.csvBtn;
+
+      document.getElementById('search').placeholder = tr.searchPh;
+      document.getElementById('optAll').textContent = tr.all;
+      document.getElementById('optDue').textContent = tr.due;
+      document.getElementById('optPaid').textContent = tr.paid;
+    }
+
+    window.setLang = lang => {
+      currentLang = lang === 'en' ? 'en' : 'bn';
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLangUI();
+      render();
+    };
+
+    function render() {
+      const tr = t();
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const filter = document.getElementById('filter').value;
+
+      const totalFee = students.reduce((s, x) => s + Number(x.fee || 0), 0);
+      const totalPaid = students.reduce((s, x) => s + Number(x.paid || 0), 0);
+      const totalDue = students.reduce((s, x) => s + Math.max(0, Number(x.fee || 0) - Number(x.paid || 0)), 0);
+
+      document.getElementById('totalFee').textContent = '৳' + totalFee;
+      document.getElementById('totalPaid').textContent = '৳' + totalPaid;
+      document.getElementById('totalDue').textContent = '৳' + totalDue;
+
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      const filtered = students.filter(x => {
+        const due = Math.max(0, Number(x.fee || 0) - Number(x.paid || 0));
+        if (filter === 'due' && due <= 0) return false;
+        if (filter === 'paid' && due > 0) return false;
+        return !q || String(x.name).toLowerCase().includes(q) || String(x.batch).toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty">${tr.empty}</div>`;
+        return;
+      }
+
+      filtered.forEach(x => {
+        const fee = Number(x.fee || 0);
+        const paid = Number(x.paid || 0);
+        const due = Math.max(0, fee - paid);
+        const el = document.createElement('div');
+        el.className = 'student' + (due > 0 ? ' has-due' : '');
+        el.innerHTML = `
+          <div>
+            <div class="student-name">
+              ${escapeHtml(x.name)}
+              <span class="badge">${escapeHtml(x.batch)}</span>
+              <span class="badge">${due > 0 ? tr.dueBadge : tr.paidBadge}</span>
+            </div>
+            <div class="meta">${tr.rowMeta(fee, paid, due)}</div>
+            <div class="submeta">${tr.updatedAt(x.updatedAt || todayStr())}</div>
+          </div>
+          <div class="actions">
+            <button class="btn-pay" onclick="addPayment('${x.id}')">${tr.payBtn}</button>
+            <button class="btn-edit" onclick="editStudent('${x.id}')">${tr.editBtn}</button>
+            <button class="btn-del" onclick="removeStudent('${x.id}')">${tr.delBtn}</button>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    document.getElementById('addForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const batch = document.getElementById('batch').value.trim();
+      const fee = Math.max(0, Number(document.getElementById('fee').value || 0));
+      const paid = Math.max(0, Number(document.getElementById('paid').value || 0));
+      if (!name) return;
+      students.unshift({
+        id: String(Date.now()),
+        name,
+        batch,
+        fee,
+        paid,
+        updatedAt: todayStr()
+      });
+      save();
+      e.target.reset();
+      document.getElementById('paid').value = 0;
+      render();
+    });
+
+    window.addPayment = id => {
+      const amt = Number(prompt(t().payPrompt));
+      if (!amt || amt <= 0) return;
+      students = students.map(x => x.id === id
+        ? { ...x, paid: Number(x.paid || 0) + amt, updatedAt: todayStr() }
+        : x
+      );
+      save();
+      render();
+    };
+
+    window.editStudent = id => {
+      const target = students.find(x => x.id === id);
+      if (!target) return;
+      const newFeeRaw = prompt(t().editFeePrompt, String(target.fee));
+      if (newFeeRaw === null) return;
+      const newPaidRaw = prompt(t().editPaidPrompt, String(target.paid));
+      if (newPaidRaw === null) return;
+      const newFee = Math.max(0, Number(newFeeRaw || 0));
+      const newPaid = Math.max(0, Number(newPaidRaw || 0));
+      students = students.map(x => x.id === id
+        ? { ...x, fee: newFee, paid: newPaid, updatedAt: todayStr() }
+        : x
+      );
+      save();
+      render();
+    };
+
+    window.removeStudent = id => {
+      if (!confirm(t().delConfirm)) return;
+      students = students.filter(x => x.id !== id);
+      save();
+      render();
+    };
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    window.backupJSON = () => {
+      if (students.length === 0) return alert(t().noBackup);
+      downloadFile(
+        JSON.stringify(students, null, 2),
+        `private_hisab_backup_${todayStr()}.json`,
+        'application/json'
+      );
+    };
+
+    window.triggerRestore = () => document.getElementById('restoreFile').click();
+
+    window.restoreJSON = event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data)) throw new Error('Invalid');
+          if (confirm(t().restoreConfirm(data.length))) {
+            students = data;
+            save();
+            render();
+            alert(t().restoreSuccess);
+          }
+        } catch {
+          alert(t().restoreError);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    window.exportCSV = () => {
+      if (students.length === 0) return alert(t().noCsv);
+      const rows = [t().csvHeaders];
+      students.forEach(x => {
+        const fee = Number(x.fee || 0);
+        const paid = Number(x.paid || 0);
+        const due = Math.max(0, fee - paid);
+        rows.push([
+          `"${String(x.name || '').replace(/"/g, '""')}"`,
+          `"${String(x.batch || '').replace(/"/g, '""')}"`,
+          fee,
+          paid,
+          due,
+          `"${String(x.updatedAt || todayStr()).replace(/"/g, '""')}"`
+        ]);
+      });
+      downloadFile(
+        '\uFEFF' + rows.map(r => r.join(',')).join('\n'),
+        `private_hisab_${todayStr()}.csv`,
+        'text/csv;charset=utf-8;'
+      );
+    };
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('filter').addEventListener('change', render);
+
+    applyLangUI();
+    render();
+  </script>
+</body>
+</html>
